@@ -4,26 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>بوابة استكمال بيانات المتقدمين | جامعة الأمير سطام بن عبدالعزيز</title>
-  <!-- الخط الإلكتروني الرسمي المعتمد في الدليل الإرشادي (Cairo) -->
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
 
     :root {
-      /* الألوان الأساسية من الدليل */
       --psau-primary-light: #6ac7bd;
       --psau-primary-dark: #3c7974;
-
-      /* التدرج اللوني المعتمد */
       --psau-grad-start: #69c7bd;
       --psau-grad-end: #3b7873;
-
-      /* الألوان الفرعية من الدليل */
       --psau-secondary-blue: #bbe3e7;
       --psau-bg: #f1f9f7;
       --psau-gray-dark: #898b8e;
       --psau-gray-light: #bbbdc0;
-
-      /* ألوان مساعدة للواجهة */
       --card: #ffffff;
       --text: #2c3534;
       --danger: #b91c1c;
@@ -42,7 +34,6 @@
       line-height: 1.6;
     }
 
-    /* الترويسة بالتدرج اللوني الرسمي والمصفوفة الزخرفية */
     .header {
       background:
         linear-gradient(135deg, rgba(59, 120, 115, 0.94) 0%, rgba(105, 199, 189, 0.90) 100%),
@@ -153,7 +144,6 @@
       cursor: not-allowed;
     }
 
-    /* بطاقة المؤهل العلمي */
     .qual-item {
       background: var(--psau-bg);
       border: 1px solid var(--psau-secondary-blue);
@@ -171,6 +161,79 @@
       font-size: 0.95rem;
       font-weight: 700;
       color: var(--psau-primary-dark);
+    }
+
+    .gpa-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .gpa-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .gpa-row select {
+      width: 95px;
+    }
+
+    .declaration-box {
+      background: var(--psau-bg);
+      border: 1px solid var(--psau-secondary-blue);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 18px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .declaration-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 4px;
+      accent-color: var(--psau-primary-dark);
+      cursor: pointer;
+    }
+
+    .declaration-box label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .contact-box {
+      background: #f8fcfb;
+      border: 1px solid var(--psau-secondary-blue);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 22px;
+      font-size: 0.92rem;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .contact-box strong {
+      color: var(--psau-primary-dark);
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .contact-links a {
+      color: var(--psau-primary-dark);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .contact-links a:hover {
+      text-decoration: underline;
     }
 
     .btn {
@@ -248,6 +311,7 @@
       background: #e6f6f4;
       color: var(--psau-primary-dark);
       border: 1px solid var(--psau-primary-light);
+      text-align: center;
     }
 
     .hidden {
@@ -280,7 +344,7 @@
     <div class="card">
       <div id="alertBox" class="msg hidden"></div>
 
-      <!-- الشاشة الأولى: التحقق من الهوية -->
+      <!-- قسم التحقق الأولي -->
       <section id="verifySection">
         <div class="section-title">التحقق من رقم الطلب</div>
         <p style="font-size: 0.92rem; color: var(--psau-gray-dark); margin-top: 0;">
@@ -299,7 +363,7 @@
         <button id="verifyBtn" class="btn btn-primary" onclick="verifyApplicant()">تحقق ومتابعة</button>
       </section>
 
-      <!-- الشاشة الثانية: استكمال البيانات -->
+      <!-- قسم استكمال البيانات -->
       <section id="formSection" class="hidden">
         <form id="applicantForm" onsubmit="submitForm(event)">
 
@@ -357,14 +421,37 @@
 
           <div class="section-title">المرفقات</div>
           <div class="field">
-            <label for="attachment">إرفاق المستندات المطلوبة (PDF / JPG / PNG) *</label>
+            <label for="attachment">إرفاق المستندات المطلوبة (PDF / JPG / PNG) (مع ضرورة إرفاق الهوية الوطنية) *</label>
             <input type="file" id="attachment" accept=".pdf,.jpg,.jpeg,.png" required>
             <span class="file-note">الحد الأقصى لحجم الملف: 10 ميجابايت (10MB).</span>
+          </div>
+
+          <div class="declaration-box">
+            <input type="checkbox" id="declaration" required>
+            <label for="declaration">
+              أقرّ بأن جميع البيانات المدخلة والمستندات المرفقة صحيحة ومطابقة للواقع، وأتحمل كامل المسؤولية النظامية في حال ثبوت خلاف ذلك. *
+            </label>
           </div>
 
           <button id="submitBtn" type="submit" class="btn btn-primary">حفظ وإرسال البيانات</button>
         </form>
       </section>
+
+      <!-- قسم ما بعد النجاح (زر العودة للصفحة الأولى) -->
+      <section id="successActions" class="hidden" style="text-align: center; margin-top: 10px;">
+        <button type="button" class="btn btn-primary" onclick="resetToVerify()" style="max-width: 320px;">
+          العودة لصفحة التحقق (إدخال طلب جديد)
+        </button>
+      </section>
+
+      <!-- بيانات التواصل لتأكيد الاستلام -->
+      <div class="contact-box">
+        <strong>لتأكيد استلام البيانات أو الاستفسار، يرجى التواصل عبر:</strong>
+        <div class="contact-links">
+          <span>البريد الإلكتروني: <a href="mailto:b.alenezi@psau.edu.sa">b.alenezi@psau.edu.sa</a></span>
+          <span>واتساب: <a href="https://wa.me/966115884421" target="_blank" dir="ltr">0115884421</a></span>
+        </div>
+      </div>
     </div>
 
     <div class="footer">
@@ -373,11 +460,14 @@
   </main>
 
   <script>
-    // ضع رابطي التدفقين من Power Automate هنا
-    const VERIFY_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/21/workflows/5cb17b61c91d4814ad10d3af88946062/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1AXndPp9Rbj1LWY8_DSIx8aV4yplYHi48_AVQzbvuZE";
-    const SUBMIT_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/3c7675b92d994370a50cc330033f222a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=yM73gggY80NLmiyc4IunPU0JRZ0jxg-weeGoo7_L2OE";
-    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+    // =========================================================
+    // عدّل هذين السطرين فقط برابطي Power Automate (مع الإبقاء على علامتي التنصيص "")
+    // =========================================================
+    const VERIFY_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/21/workflows/5cb17b61c91d4814ad10d3af88946062/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1AXndPp9Rbj1LWY8_DSIx8aV4yplYHi48_AVQzbvuZE";;
+    const SUBMIT_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/3c7675b92d994370a50cc330033f222a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=yM73gggY80NLmiyc4IunPU0JRZ0jxg-weeGoo7_L2OE";;
+    // =========================================================
 
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
     let qualCount = 0;
 
     function showAlert(text, type = "error") {
@@ -391,7 +481,6 @@
       document.getElementById("alertBox").className = "msg hidden";
     }
 
-    // إضافة كتلة مؤهل جديدة
     function addQualification() {
       qualCount++;
       const container = document.getElementById("qualificationsContainer");
@@ -426,14 +515,14 @@
             <input type="date" name="gradDate" required>
           </div>
           <div class="field">
-            <label>المعدل (التقدير) *</label>
-            <select name="gpaGrade" required>
-              <option value="">-- اختر التقدير --</option>
-              <option value="ممتاز">ممتاز</option>
-              <option value="جيد جداً">جيد جداً</option>
-              <option value="جيد">جيد</option>
-              <option value="مقبول">مقبول</option>
-            </select>
+            <label>المعدل *</label>
+            <div class="gpa-row">
+              <input type="number" name="gpaValue" step="0.01" min="0" max="5" placeholder="مثال: 4.50" required>
+              <select name="gpaScale" required>
+                <option value="من 5">من 5</option>
+                <option value="من 4">من 4</option>
+              </select>
+            </div>
           </div>
         </div>
       `;
@@ -459,7 +548,21 @@
       }
     }
 
-    // التحقق من المتقدم
+    function resetToVerify() {
+      hideAlert();
+      document.getElementById("applicantForm").reset();
+      document.getElementById("verifyReqId").value = "";
+      document.getElementById("verifyMobile").value = "";
+      document.getElementById("experienceDetailsBox").classList.add("hidden");
+      document.getElementById("qualificationsContainer").innerHTML = "";
+      qualCount = 0;
+
+      document.getElementById("successActions").classList.add("hidden");
+      document.getElementById("formSection").classList.add("hidden");
+      document.getElementById("verifySection").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     async function verifyApplicant() {
       const requestId = document.getElementById("verifyReqId").value.trim();
       const mobile = document.getElementById("verifyMobile").value.trim();
@@ -512,10 +615,13 @@
       });
     }
 
-    // إرسال النموذج والمرفق
     async function submitForm(e) {
       e.preventDefault();
       hideAlert();
+
+      if (!document.getElementById("declaration").checked) {
+        return showAlert("يرجى الموافقة على الإقرار بصحة البيانات قبل الإرسال.");
+      }
 
       const fileInput = document.getElementById("attachment");
       const file = fileInput.files[0];
@@ -526,11 +632,13 @@
 
       const qualifications = [];
       document.querySelectorAll(".qual-item").forEach(item => {
+        const gpaVal = item.querySelector('[name="gpaValue"]').value.trim();
+        const gpaScale = item.querySelector('[name="gpaScale"]').value;
         qualifications.push({
           degreeType: item.querySelector('[name="degreeType"]').value,
           university: item.querySelector('[name="university"]').value.trim(),
           gradDate: item.querySelector('[name="gradDate"]').value,
-          gpaGrade: item.querySelector('[name="gpaGrade"]').value
+          gpaGrade: `${gpaVal} ${gpaScale}`
         });
       });
 
@@ -564,6 +672,7 @@
 
         if (result.success) {
           document.getElementById("formSection").classList.add("hidden");
+          document.getElementById("successActions").classList.remove("hidden");
           showAlert("تم استكمال بياناتك ورفع المرفق بنجاح. شكراً لك.", "success");
         } else {
           showAlert(result.message || "حدث خطأ أثناء حفظ البيانات.");
