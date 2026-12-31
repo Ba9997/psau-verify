@@ -373,12 +373,14 @@
       <!-- قسم استكمال البيانات -->
       <section id="formSection" class="hidden">
         <form id="applicantForm" onsubmit="submitForm(event)">
+          <!-- حقل مخفي لحفظ رقم الطلب في الخلفية -->
+          <input type="hidden" id="requestId">
 
           <div class="section-title">البيانات الأساسية</div>
           <div class="grid">
             <div class="field">
-              <label for="requestId">رقم الطلب</label>
-              <input type="text" id="requestId" readonly>
+              <label for="displayMobile">رقم الجوال</label>
+              <input type="tel" id="displayMobile" readonly>
             </div>
             <div class="field">
               <label for="nationalId">رقم الهوية *</label>
@@ -495,8 +497,8 @@
     // =========================================================
     // عدّل هذين السطرين فقط برابطي Power Automate (مع الإبقاء على علامتي التنصيص "")
     // =========================================================
-    const VERIFY_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/21/workflows/5cb17b61c91d4814ad10d3af88946062/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1AXndPp9Rbj1LWY8_DSIx8aV4yplYHi48_AVQzbvuZE";;;
-    const SUBMIT_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/3c7675b92d994370a50cc330033f222a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=yM73gggY80NLmiyc4IunPU0JRZ0jxg-weeGoo7_L2OE";;;
+    const VERIFY_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/21/workflows/5cb17b61c91d4814ad10d3af88946062/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1AXndPp9Rbj1LWY8_DSIx8aV4yplYHi48_AVQzbvuZE";
+    const SUBMIT_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/3c7675b92d994370a50cc330033f222a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=yM73gggY80NLmiyc4IunPU0JRZ0jxg-weeGoo7_L2OE";
     // =========================================================
 
     const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -594,6 +596,10 @@
             <input type="text" name="university" placeholder="اسم الجامعة أو الجهة" required>
           </div>
           <div class="field">
+            <label>دولة التخرج *</label>
+            <input type="text" name="country" placeholder="مثال: المملكة العربية السعودية" required>
+          </div>
+          <div class="field">
             <label>تاريخ التخرج *</label>
             <input type="date" name="gradDate" required>
           </div>
@@ -636,6 +642,7 @@
       document.getElementById("applicantForm").reset();
       document.getElementById("verifyLast4Id").value = "";
       document.getElementById("verifyMobile").value = "";
+      document.getElementById("displayMobile").value = "";
       document.getElementById("agePreview").classList.add("hidden");
       document.getElementById("employmentSectorBox").classList.add("hidden");
       document.getElementById("employerNameBox").classList.add("hidden");
@@ -672,6 +679,7 @@
 
         if (data.valid) {
           document.getElementById("requestId").value = data.requestId || "";
+          document.getElementById("displayMobile").value = mobile;
           if (data.nationalId) document.getElementById("nationalId").value = data.nationalId;
           if (data.fullName) document.getElementById("fullName").value = data.fullName;
           if (data.email) document.getElementById("email").value = data.email;
@@ -726,6 +734,7 @@
         qualifications.push({
           degreeType: item.querySelector('[name="degreeType"]').value,
           university: item.querySelector('[name="university"]').value.trim(),
+          country: item.querySelector('[name="country"]').value.trim(),
           gradDate: item.querySelector('[name="gradDate"]').value,
           gpaGrade: `${gpaVal} ${gpaScale}`
         });
