@@ -144,6 +144,13 @@
       cursor: not-allowed;
     }
 
+    .age-preview {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--psau-primary-dark);
+      margin-top: 6px;
+    }
+
     .qual-item {
       background: var(--psau-bg);
       border: 1px solid var(--psau-secondary-blue);
@@ -346,14 +353,14 @@
 
       <!-- قسم التحقق الأولي -->
       <section id="verifySection">
-        <div class="section-title">التحقق من رقم الطلب</div>
+        <div class="section-title">التحقق من هوية المتقدم</div>
         <p style="font-size: 0.92rem; color: var(--psau-gray-dark); margin-top: 0;">
-          يرجى إدخال <strong>رقم الطلب</strong> و<strong>رقم الجوال</strong> المسجل لدينا للمتابعة وإكمال البيانات الناقصة.
+          يرجى إدخال <strong>آخر 4 أرقام من رقم الهوية الوطنية</strong> و<strong>رقم الجوال</strong> المسجل لدينا للمتابعة وإكمال البيانات الناقصة.
         </p>
         <div class="grid">
           <div class="field">
-            <label for="verifyReqId">رقم الطلب *</label>
-            <input type="text" id="verifyReqId" placeholder="مثال: REQ-2026-001" required>
+            <label for="verifyLast4Id">آخر 4 أرقام من الهوية *</label>
+            <input type="text" id="verifyLast4Id" maxlength="4" inputmode="numeric" placeholder="مثال: 6036" required>
           </div>
           <div class="field">
             <label for="verifyMobile">رقم الجوال *</label>
@@ -395,8 +402,33 @@
             </div>
             <div class="field">
               <label for="dob">تاريخ الميلاد *</label>
-              <input type="date" id="dob" required>
+              <input type="date" id="dob" onchange="calculateAgePreview()" required>
+              <span id="agePreview" class="age-preview hidden"></span>
             </div>
+          </div>
+
+          <div class="section-title">الوضع الوظيفي الحالي</div>
+          <div class="grid">
+            <div class="field">
+              <label for="isEmployed">هل أنت على رأس العمل؟ *</label>
+              <select id="isEmployed" onchange="toggleEmploymentDetails()" required>
+                <option value="">-- اختر --</option>
+                <option value="لا">لا</option>
+                <option value="نعم">نعم</option>
+              </select>
+            </div>
+            <div id="employmentSectorBox" class="field hidden">
+              <label for="employmentSector">القطاع *</label>
+              <select id="employmentSector">
+                <option value="">-- اختر القطاع --</option>
+                <option value="قطاع حكومي">قطاع حكومي</option>
+                <option value="قطاع خاص">قطاع خاص</option>
+              </select>
+            </div>
+          </div>
+          <div id="employerNameBox" class="field hidden">
+            <label for="employerName">اسم جهة العمل *</label>
+            <input type="text" id="employerName" placeholder="اكتب اسم الجهة الحالية">
           </div>
 
           <div class="section-title">المؤهلات العلمية (يمكنك إضافة أكثر من مؤهل)</div>
@@ -463,8 +495,8 @@
     // =========================================================
     // عدّل هذين السطرين فقط برابطي Power Automate (مع الإبقاء على علامتي التنصيص "")
     // =========================================================
-    const VERIFY_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/21/workflows/5cb17b61c91d4814ad10d3af88946062/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1AXndPp9Rbj1LWY8_DSIx8aV4yplYHi48_AVQzbvuZE";;
-    const SUBMIT_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/3c7675b92d994370a50cc330033f222a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=yM73gggY80NLmiyc4IunPU0JRZ0jxg-weeGoo7_L2OE";;
+    const VERIFY_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/21/workflows/5cb17b61c91d4814ad10d3af88946062/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=1AXndPp9Rbj1LWY8_DSIx8aV4yplYHi48_AVQzbvuZE";;;
+    const SUBMIT_URL = "https://default47a79660a15f4240abdebd05e76a0f.dc.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/19/workflows/3c7675b92d994370a50cc330033f222a/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=yM73gggY80NLmiyc4IunPU0JRZ0jxg-weeGoo7_L2OE";;;
     // =========================================================
 
     const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -479,6 +511,57 @@
 
     function hideAlert() {
       document.getElementById("alertBox").className = "msg hidden";
+    }
+
+    function calculateAgePreview() {
+      const dobVal = document.getElementById("dob").value;
+      const preview = document.getElementById("agePreview");
+      if (!dobVal) {
+        preview.classList.add("hidden");
+        return "";
+      }
+      const birthDate = new Date(dobVal);
+      const today = new Date();
+      let years = today.getFullYear() - birthDate.getFullYear();
+      let months = today.getMonth() - birthDate.getMonth();
+      let days = today.getDate() - birthDate.getDate();
+
+      if (days < 0) {
+        months--;
+        const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+        days += prevMonth.getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      const ageText = `${years} سنة و ${months} شهر و ${days} يوم`;
+      preview.textContent = `العمر المحسوب: ${ageText}`;
+      preview.classList.remove("hidden");
+      return ageText;
+    }
+
+    function toggleEmploymentDetails() {
+      const val = document.getElementById("isEmployed").value;
+      const sectorBox = document.getElementById("employmentSectorBox");
+      const nameBox = document.getElementById("employerNameBox");
+      const sectorInput = document.getElementById("employmentSector");
+      const nameInput = document.getElementById("employerName");
+
+      if (val === "نعم") {
+        sectorBox.classList.remove("hidden");
+        nameBox.classList.remove("hidden");
+        sectorInput.required = true;
+        nameInput.required = true;
+      } else {
+        sectorBox.classList.add("hidden");
+        nameBox.classList.add("hidden");
+        sectorInput.required = false;
+        nameInput.required = false;
+        sectorInput.value = "";
+        nameInput.value = "";
+      }
     }
 
     function addQualification() {
@@ -551,8 +634,11 @@
     function resetToVerify() {
       hideAlert();
       document.getElementById("applicantForm").reset();
-      document.getElementById("verifyReqId").value = "";
+      document.getElementById("verifyLast4Id").value = "";
       document.getElementById("verifyMobile").value = "";
+      document.getElementById("agePreview").classList.add("hidden");
+      document.getElementById("employmentSectorBox").classList.add("hidden");
+      document.getElementById("employerNameBox").classList.add("hidden");
       document.getElementById("experienceDetailsBox").classList.add("hidden");
       document.getElementById("qualificationsContainer").innerHTML = "";
       qualCount = 0;
@@ -564,11 +650,11 @@
     }
 
     async function verifyApplicant() {
-      const requestId = document.getElementById("verifyReqId").value.trim();
+      const last4Id = document.getElementById("verifyLast4Id").value.trim();
       const mobile = document.getElementById("verifyMobile").value.trim();
 
-      if (!requestId || !mobile) {
-        return showAlert("يرجى إدخال رقم الطلب ورقم الجوال.");
+      if (!last4Id || last4Id.length !== 4 || !mobile) {
+        return showAlert("يرجى إدخال آخر 4 أرقام من الهوية الوطنية ورقم الجوال بشكل صحيح.");
       }
 
       const btn = document.getElementById("verifyBtn");
@@ -580,17 +666,20 @@
         const res = await fetch(VERIFY_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ requestId, mobile })
+          body: JSON.stringify({ last4Id, mobile })
         });
         const data = await res.json();
 
         if (data.valid) {
-          document.getElementById("requestId").value = requestId;
+          document.getElementById("requestId").value = data.requestId || "";
           if (data.nationalId) document.getElementById("nationalId").value = data.nationalId;
           if (data.fullName) document.getElementById("fullName").value = data.fullName;
           if (data.email) document.getElementById("email").value = data.email;
           if (data.gender) document.getElementById("gender").value = data.gender;
-          if (data.dob) document.getElementById("dob").value = data.dob;
+          if (data.dob) {
+            document.getElementById("dob").value = data.dob;
+            calculateAgePreview();
+          }
 
           document.getElementById("verifySection").classList.add("hidden");
           document.getElementById("formSection").classList.remove("hidden");
@@ -648,14 +737,20 @@
 
       try {
         const fileContentBase64 = await fileToBase64(file);
+        const ageText = calculateAgePreview();
         const payload = {
           requestId: document.getElementById("requestId").value.trim(),
+          last4Id: document.getElementById("verifyLast4Id").value.trim(),
           mobile: document.getElementById("verifyMobile").value.trim(),
           nationalId: document.getElementById("nationalId").value.trim(),
           fullName: document.getElementById("fullName").value.trim(),
           email: document.getElementById("email").value.trim(),
           gender: document.getElementById("gender").value,
           dob: document.getElementById("dob").value,
+          ageText,
+          isEmployed: document.getElementById("isEmployed").value,
+          employmentSector: document.getElementById("employmentSector").value,
+          employerName: document.getElementById("employerName").value.trim(),
           qualifications,
           hasExperience: document.getElementById("hasExperience").value,
           experienceDetails: document.getElementById("experienceDetails").value.trim(),
